@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Hafalan Santri - MDT Daarun Najah</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; background: linear-gradient(135deg, #0f172a 0%, #134e4a 20%, #0a3a3a 50%, #0f2f2d 80%, #051618 100%); background-attachment: fixed; }
+    .gradient-bg { background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%); }
+    .card-shadow { box-shadow: 0 10px 40px -10px rgba(6, 78, 59, 0.2), 0 4px 20px -5px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.05); }
+    .student-card { background: white; border-radius: 16px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; overflow: hidden; }
+    .student-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px -10px rgba(6, 78, 59, 0.3); }
+    .student-card-header { background: linear-gradient(135deg, #047857 0%, #059669 100%); padding: 20px; color: white; }
+    .student-card-body { padding: 20px; color: #1f2937; }
+    .student-id { display: inline-block; background: linear-gradient(135deg, #d4a855 0%, #c99437 100%); color: white; padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+    .student-name { font-size: 18px; font-weight: 700; color: white; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .student-class { font-size: 13px; color: #d1fae5; font-weight: 500; }
+    .student-info-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+    .student-info-row:last-child { border-bottom: none; }
+    .student-info-label { font-size: 13px; color: #6b7280; font-weight: 500; }
+    .student-info-value { font-size: 14px; font-weight: 600; color: #047857; }
+    .detail-btn { display: inline-block; margin-top: 16px; padding: 8px 16px; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border: none; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; width: 100%; text-align: center; }
+    .detail-btn:hover { background: linear-gradient(135deg, #047857 0%, #064e3b 100%); box-shadow: 0 8px 20px -5px rgba(6, 78, 59, 0.3); }
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; width: 100%; }
+    @media (max-width: 768px) { .grid-container { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; } }
+    @media (max-width: 480px) { .grid-container { grid-template-columns: 1fr; } }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes cardFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+    .animate-slide-in { animation: slideIn 0.6s ease-out; }
+    .animate-fade-in-up { animation: fadeInUp 0.8s ease-out; }
+    .animate-card-in { animation: cardFadeIn 0.5s ease-out; }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .spinner { animation: spin 1s linear infinite; }
+    .toast-enter { animation: slideIn 0.4s ease-out; }
+    .modal-content { animation: modalFadeIn 0.3s ease-out; }
+    .hidden { display: none !important; }
+    #mainContent { flex: 1; }
+    .btn-gradient { background: linear-gradient(135deg, #059669 0%, #047857 50%, #064e3b 100%); transition: all 0.3s ease; }
+    .btn-gradient:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgba(6, 78, 59, 0.5); }
+    .btn-gradient:disabled { opacity: 0.6; cursor: not-allowed; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 8px; }
+    .form-input, .form-select { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 14px; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; background-color: white; color: #1f2937; }
+    .form-input:focus, .form-select:focus { outline: none; border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
+    .form-input:disabled, .form-select:disabled { background-color: #f3f4f6; cursor: not-allowed; color: #6b7280; }
+    .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23059669' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; cursor: pointer; }
+    .date-input-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .date-input-group { grid-template-columns: 1fr; } }
+    .btn-save { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; padding: 12px 24px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; }
+    .btn-save:hover:not(:disabled) { background: linear-gradient(135deg, #047857 0%, #064e3b 100%); box-shadow: 0 8px 20px -5px rgba(6, 78, 59, 0.3); }
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-cancel { background: #f3f4f6; color: #6b7280; padding: 12px 24px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; flex: 1; }
+    .btn-cancel:hover { background: #e5e7eb; }
+    .modal-button-group { display: flex; gap: 12px; margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb; }
+    .edit-modal { max-width: 500px; width: 100%; }
+    .hero-banner { width: 100%; height: auto; object-fit: cover; border-radius: 16px; display: block; }
+    .hero-container { margin-bottom: 48px; border-radius: 16px; overflow: hidden; }
+    .role-btn-active { border-color: rgba(74, 222, 128, 0.8) !important; background: rgba(16, 185, 129, 0.3) !important; box-shadow: 0 20px 25px -5px rgba(5, 150, 105, 0.3) !important; }
+    .chart-container { position: relative; height: 350px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-3"></div>
+  <div id="loginPage" class="h-full w-full flex items-center justify-center px-4 py-8 relative overflow-hidden">
+   <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute -top-40 -left-40 w-80 h-80 bg-emerald-500/25 rounded-full blur-3xl animate-pulse"></div>
+    <div class="absolute -bottom-40 -right-40 w-80 h-80 bg-teal-600/25 rounded-full blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-96 bg-gradient-to-r from-emerald-600/20 via-transparent to-teal-600/20 blur-3xl"></div>
+    <svg class="absolute inset-0 w-full h-full opacity-5" xmlns="http://www.w3.org/2000/svg"><defs>
+      <pattern id="grid" width="40" height="40" patternunits="userSpaceOnUse">
+       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(5,150,105,0.5)" stroke-width="0.5" />
+      </pattern>
+     </defs> <rect width="100%" height="100%" fill="url(#grid)" />
+    </svg>
+   </div>
+   <div class="max-w-md w-full animate-slide-in relative z-10">
+    <div class="bg-white/12 backdrop-blur-3xl rounded-3xl card-shadow p-8 border-2 border-white/25 transition-all duration-500 hover:border-white/40 hover:bg-white/15">
+     <div class="text-center mb-12">
+      <div class="mb-8 flex justify-center relative">
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="w-40 h-40 bg-gradient-to-br from-emerald-400/50 to-emerald-600/30 rounded-full blur-3xl opacity-50"></div>
+       </div><img src="https://i.ibb.co.com/bgHvmWsc/logo-png.png" alt="MDT Daarun Najah Logo" class="w-28 h-28 relative z-10 object-contain drop-shadow-2xl animate-float filter brightness-110" loading="lazy" onerror="this.style.display='none'">
+      </div>
+      <div class="space-y-3">
+       <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-emerald-100 to-teal-100 bg-clip-text text-transparent drop-shadow-lg leading-tight tracking-tight">Dashboard Hafalan Santri</h1>
+       <p class="text-emerald-100/95 text-base font-medium tracking-wide">Sistem Monitoring Hafalan Nadzom</p>
+       <p class="text-white/40 text-xs font-light letter-spacing">MDT Daarun Najah 26</p>
+      </div>
+     </div>
+     <div class="space-y-6">
+      <div>
+       <div class="flex items-center justify-between mb-5">
+        <h2 class="text-lg font-semibold text-white tracking-wide">Masuk Sebagai</h2>
+        <div class="h-px w-12 bg-gradient-to-r from-transparent to-emerald-400/50"></div>
+       </div>
+       <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="roleAdminBtn" class="role-btn group relative p-5 rounded-2xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 to-teal-500/10 text-white font-semibold transition-all duration-300 hover:border-emerald-400/80 hover:bg-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-slate-900/50 backdrop-blur-sm overflow-hidden" data-role="admin">
+         <div class="absolute inset-0 bg-gradient-to-br from-emerald-400/0 to-emerald-600/0 group-hover:from-emerald-400/20 group-hover:to-emerald-600/20 transition-all duration-300"></div>
+         <div class="relative z-10">
+          <svg class="w-8 h-8 mx-auto mb-3 transition-transform group-hover:scale-125 text-emerald-300" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg><span class="text-sm font-semibold tracking-wide">Admin</span>
+         </div></button> <button type="button" id="roleSantriBtn" class="role-btn group relative p-5 rounded-2xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 to-teal-500/10 text-white font-semibold transition-all duration-300 hover:border-emerald-400/80 hover:bg-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-slate-900/50 backdrop-blur-sm overflow-hidden" data-role="santri">
+         <div class="absolute inset-0 bg-gradient-to-br from-emerald-400/0 to-emerald-600/0 group-hover:from-emerald-400/20 group-hover:to-emerald-600/20 transition-all duration-300"></div>
+         <div class="relative z-10">
+          <svg class="w-8 h-8 mx-auto mb-3 transition-transform group-hover:scale-125 text-emerald-300" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg><span class="text-sm font-semibold tracking-wide">Santri</span>
+         </div></button>
+       </div>
+      </div>
+      <div id="passwordSection" class="hidden animate-fade-in-up space-y-3"><label for="loginPassword" class="block text-sm font-semibold text-white/90 tracking-wide">Password Admin</label>
+       <div class="relative group">
+        <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-emerald-400/50 group-focus-within:text-emerald-400 transition-colors duration-300" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg><input type="password" id="loginPassword" placeholder="Masukkan password admin" class="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-white/20 focus:border-emerald-400/80 focus:ring-0 outline-none text-white placeholder-white/30 bg-white/5 backdrop-blur-sm transition-all duration-300 focus:bg-white/15 focus:shadow-lg focus:shadow-emerald-500/25 font-medium">
+       </div>
+      </div><button type="button" id="loginBtn" class="w-full py-3 px-4 rounded-xl text-white font-bold text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-500 via-emerald-500 to-teal-500 hover:from-emerald-600 hover:via-emerald-600 hover:to-teal-600 shadow-lg hover:shadow-emerald-500/60 hover:shadow-2xl disabled:shadow-none hover:-translate-y-0.5 disabled:hover:translate-y-0 relative overflow-hidden group" disabled>
+       <div class="absolute inset-0 bg-gradient-to-r from-white/0 to-white/0 group-hover:from-white/20 group-hover:to-white/0 transition-all duration-500"></div><span id="loginBtnText" class="relative z-10 font-semibold tracking-wide">Pilih Role Terlebih Dahulu</span>
+       <svg id="loginSpinner" class="w-5 h-5 spinner hidden relative z-10" fill="none" viewbox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+       </svg></button>
+     </div>
+     <div class="mt-8 pt-6 border-t border-white/10">
+      <div class="text-center space-y-2">
+       <p class="text-white/50 text-xs font-light">Sistem Informasi Terintegrasi</p>
+       <p class="text-emerald-300 font-semibold text-xs tracking-widest">MDT DAARUN NAJAH • 2026</p>
+       <p class="text-white/30 text-xs font-light mt-3">Secure • Reliable • Professional</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="mainContent" class="hidden w-full flex-1 flex flex-col">
+   <header class="gradient-bg card-shadow">
+    <div class="max-w-7xl mx-auto px-4 py-8 flex items-center justify-between">
+     <div class="flex-1">
+      <h1 id="mainTitle" class="text-2xl md:text-3xl font-bold text-white">Sistem Hafalan Santri</h1>
+      <p id="mainSubtitle" class="text-emerald-100 text-sm mt-1">MDT Daarun Najah 26</p>
+     </div>
+     <div class="flex items-center gap-4">
+      <div class="hidden md:block text-right">
+       <p class="text-emerald-100 text-sm">Role: <span id="roleDisplay" class="font-semibold text-emerald-300">Santri</span></p>
+      </div><button id="logoutBtn" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm transition-all hover:shadow-lg">Logout</button>
+     </div>
+    </div>
+   </header>
+   <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-12">
+    <div class="hero-container animate-slide-in card-shadow"><img src="https://i.ibb.co.com/5W9vVQM5/Chat-GPT-Image-14-Feb-2026-20-54-16.png" alt="Sistem Hafalan MDT Daarun Najah" loading="lazy" class="hero-banner" onerror="this.style.background='linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%)'; this.parentElement.style.minHeight='240px';">
+    </div>
+    <div id="loadingState" class="flex flex-col items-center justify-center py-16">
+     <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-600/20 mb-6">
+      <svg class="w-8 h-8 spinner text-emerald-400" fill="none" viewbox="0 0 24 24">
+       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+      </svg>
+     </div>
+     <p class="text-emerald-300 font-medium text-lg">Memuat data hafalan...</p>
+    </div>
+    <div id="statisticsSection" class="hidden mb-16 space-y-8 animate-fade-in-up">
+     <div class="text-center mb-8">
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-3 flex items-center justify-center gap-3">
+       <svg class="w-8 h-8 text-emerald-400" fill="currentColor" viewbox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+       </svg> 📊 Statistik Perkembangan Hafalan</h2>
+      <p class="text-emerald-200 text-base">Analisis real-time data hafalan santri</p>
+     </div>
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl p-4 text-white card-shadow animate-card-in" style="animation-delay: 0.1s;">
+       <p class="text-emerald-100 text-sm font-medium mb-1">Total Santri</p>
+       <p class="text-3xl font-bold" id="statTotalSantri">0</p>
+      </div>
+      <div class="bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl p-4 text-white card-shadow animate-card-in" style="animation-delay: 0.2s;">
+       <p class="text-teal-100 text-sm font-medium mb-1">Total Nadzom</p>
+       <p class="text-3xl font-bold" id="statTotalNadzom">0</p>
+      </div>
+      <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-4 text-white card-shadow animate-card-in" style="animation-delay: 0.3s;">
+       <p class="text-blue-100 text-sm font-medium mb-1">Rata-rata/Santri</p>
+       <p class="text-3xl font-bold" id="statAverageNadzom">0</p>
+      </div>
+      <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-4 text-white card-shadow animate-card-in" style="animation-delay: 0.4s;">
+       <p class="text-purple-100 text-sm font-medium mb-1">Total Setoran</p>
+       <p class="text-3xl font-bold" id="statTotalSetoran">0</p>
+      </div>
+     </div>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="bg-white rounded-2xl card-shadow p-6 animate-card-in" style="animation-delay: 0.5s;">
+       <div class="mb-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">📈 Perkembangan Hafalan</h3>
+        <p class="text-gray-500 text-sm">Grafik progres hafalan dari waktu ke waktu</p>
+       </div>
+       <div id="chartProgressLoading" class="flex items-center justify-center h-80">
+        <div class="inline-flex flex-col items-center gap-3">
+         <svg class="w-8 h-8 spinner text-emerald-500" fill="none" viewbox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+         </svg>
+         <p class="text-gray-600 text-sm font-medium">Memproses data...</p>
+        </div>
+       </div>
+       <div id="chartProgressContainer" class="hidden">
+        <canvas id="progressChart"></canvas>
+       </div>
+       <div id="chartProgressEmpty" class="hidden flex flex-col items-center justify-center h-80 text-center">
+        <svg class="w-16 h-16 text-gray-300 mb-3" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <p class="text-gray-500 font-medium">Belum ada data hafalan</p>
+       </div>
+      </div>
+      <div class="bg-white rounded-2xl card-shadow p-6 animate-card-in" style="animation-delay: 0.6s;">
+       <div class="mb-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">📊 Total Hafalan per Santri</h3>
+        <p class="text-gray-500 text-sm">Perbandingan total nadzom yang sudah disetor</p>
+       </div>
+       <div id="chartBarLoading" class="flex items-center justify-center h-80">
+        <div class="inline-flex flex-col items-center gap-3">
+         <svg class="w-8 h-8 spinner text-emerald-500" fill="none" viewbox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+         </svg>
+         <p class="text-gray-600 text-sm font-medium">Memproses data...</p>
+        </div>
+       </div>
+       <div id="chartBarContainer" class="hidden">
+        <canvas id="barChart"></canvas>
+       </div>
+       <div id="chartBarEmpty" class="hidden flex flex-col items-center justify-center h-80 text-center">
+        <svg class="w-16 h-16 text-gray-300 mb-3" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <p class="text-gray-500 font-medium">Belum ada data hafalan</p>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="text-center mb-12 animate-slide-in hidden" id="mainTitleSection">
+     <h2 class="text-3xl md:text-4xl font-bold text-white mb-3">Daftar Hafalan Santri</h2>
+     <p class="text-emerald-200 text-base md:text-lg">Klik card untuk melihat detail hafalan</p>
+     <div class="flex items-center justify-center gap-3 mt-6">
+      <div class="h-px w-12 bg-gradient-to-r from-transparent to-emerald-500/50"></div>
+      <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewbox="0 0 24 24">
+       <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+      </svg>
+      <div class="h-px w-12 bg-gradient-to-l from-transparent to-emerald-500/50"></div>
+     </div>
+    </div>
+    <div id="gridContainer" class="grid-container hidden"></div>
+    <div id="emptyState" class="hidden text-center py-16">
+     <svg class="w-24 h-24 mx-auto text-slate-600 mb-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+     </svg>
+     <p class="text-slate-400 text-xl font-semibold mb-2">Belum ada data hafalan</p>
+     <p class="text-slate-500">Data akan muncul di sini setelah ditambahkan</p>
+    </div>
+   </main>
+  </div>
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50">
+   <div class="modal-content bg-white rounded-2xl card-shadow max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <div class="bg-gradient-to-r from-emerald-600 to-emerald-700 px-6 py-8 sticky top-0">
+     <div class="flex items-center justify-between">
+      <div>
+       <div class="student-id" style="background: rgba(255,255,255,0.2); color: white; margin-bottom: 8px;" id="detailId">
+        DN 01
+       </div>
+       <h2 class="text-2xl font-bold text-white" id="detailName">-</h2>
+       <p class="text-emerald-100 text-sm mt-1" id="detailClass">-</p>
+      </div><button id="closeDetailBtn" class="p-2 rounded-lg hover:bg-white/10 text-white transition-all">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+    </div>
+    <div class="p-6">
+     <div id="detailContent" class="space-y-6"></div>
+     <div id="detailActions" class="hidden mt-8 pt-6 border-t border-gray-200 flex gap-3"><button id="editDetailBtn" class="flex-1 py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-all flex items-center justify-center gap-2">
+       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+       </svg> Edit </button> <button id="deleteDetailBtn" class="flex-1 py-3 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition-all flex items-center justify-center gap-2">
+       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+       </svg> Hapus </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50">
+   <div class="modal-content bg-white rounded-2xl card-shadow edit-modal max-h-[90vh] overflow-y-auto">
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8 sticky top-0">
+     <div class="flex items-center justify-between">
+      <div>
+       <h2 class="text-2xl font-bold text-white">Edit Data Hafalan</h2>
+       <p class="text-blue-100 text-sm mt-1" id="editModalSubtitle">-</p>
+      </div><button id="closeEditModalBtn" class="p-2 rounded-lg hover:bg-white/10 text-white transition-all">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+    </div>
+    <div class="p-6">
+     <form id="editForm" class="space-y-0">
+      <input type="hidden" id="editIdField">
+      <div class="form-group"><label class="form-label">ID Santri</label> <input type="text" id="editIdDisplay" class="form-input" disabled>
+      </div>
+      <div class="form-group"><label for="editNameField" class="form-label">Nama Santri</label> <input type="text" id="editNameField" class="form-input" required>
+      </div>
+      <div class="form-group"><label for="editClassField" class="form-label">Kelas</label> <input type="text" id="editClassField" class="form-input" required>
+      </div>
+      <div class="form-group"><label for="editNadzomDropdown" class="form-label">Pilih Nadzom</label> <select id="editNadzomDropdown" class="form-select" required> <option value="">-- Pilih Nadzom --</option> </select>
+      </div>
+      <div class="form-group"><label class="form-label">Tanggal Setor</label>
+       <div class="date-input-group"><select id="editTanggalDay" class="form-select" required> <option value="">Hari</option> </select> <select id="editTanggalMonth" class="form-select" required> <option value="">Bulan</option> </select> <select id="editTanggalYear" class="form-select" required> <option value="">Tahun</option> </select>
+       </div>
+      </div>
+      <div class="form-group"><label for="editKeteranganDropdown" class="form-label">Keterangan Motivasi</label> <select id="editKeteranganDropdown" class="form-select" required> <option value="">-- Pilih Keterangan --</option> <option value="Semangat luar biasa, pertahankan!">Semangat luar biasa, pertahankan!</option> <option value="Hafalan sangat baik dan lancar">Hafalan sangat baik dan lancar</option> <option value="Perlu sedikit peningkatan tajwid">Perlu sedikit peningkatan tajwid</option> <option value="Bacaan sudah semakin fasih">Bacaan sudah semakin fasih</option> <option value="Konsisten dan disiplin, mantap!">Konsisten dan disiplin, mantap!</option> <option value="Terus tingkatkan fokus belajar">Terus tingkatkan fokus belajar</option> <option value="Alhamdulillah, perkembangan bagus">Alhamdulillah, perkembangan bagus</option> <option value="Perlu murojaah lebih rutin">Perlu murojaah lebih rutin</option> <option value="Sudah sangat baik, pertahankan kualitas">Sudah sangat baik, pertahankan kualitas</option> <option value="Semoga semakin istiqomah dalam belajar">Semoga semakin istiqomah dalam belajar</option> </select>
+      </div>
+      <div class="modal-button-group"><button type="button" id="cancelEditBtn" class="btn-cancel">Batal</button> <button type="submit" id="submitEditBtn" class="btn-save"> <span id="submitEditBtnText">Simpan Perubahan</span>
+        <svg id="editSpinner" class="w-5 h-5 spinner hidden" fill="none" viewbox="0 0 24 24">
+         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+        </svg></button>
+      </div>
+     </form>
+    </div>
+   </div>
+  </div>
+  <footer class="mt-auto py-6 border-t border-emerald-900/30 bg-slate-900/50 backdrop-blur-sm">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+     <p class="text-slate-300 text-sm">© <span id="copyrightYear">2026</span> <span class="text-emerald-400 font-semibold">DTA Daarun Najah</span></p>
+     <p class="text-slate-500 text-xs">Sistem Terintegrasi • Terpercaya • Profesional</p>
+     <p class="text-slate-300 text-sm">Web Development by <span class="text-emerald-400 font-semibold">Ainun Na'im</span></p>
+    </div>
+   </div>
+  </footer>
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbxPb6OXy-ztPa0vvqKh47Xl8GztW23tiq-X4qsH1YhuDGqCy49F4deg2EfO7JbKG2sX/exec";
+    const ADMIN_PASSWORD = "mdtdn26admin";
+    
+    let currentRole = null;
+    let allData = [];
+    let studentMap = {};
+    let currentEditingStudent = null;
+    let isUpdating = false;
+    let progressChart = null;
+    let barChart = null;
+
+    function calculateTotalNadzom(records) {
+      let total = 0;
+      records.forEach(record => {
+        const num = parseInt(record.jumlah, 10);
+        if (!isNaN(num)) {
+          total += num;
+        }
+      });
+      return total;
+    }
+
+    function initNadzomDropdown() {
+      const dropdown = document.getElementById('editNadzomDropdown');
+      for (let i = 0; i <= 57; i++) {
+        const option = document.createElement('option');
+        option.value = i.toString();
+        option.textContent = `Nadzom ${i}`;
+        dropdown.appendChild(option);
+      }
+    }
+
+    function initDateDropdowns() {
+      const dayDropdown = document.getElementById('editTanggalDay');
+      const monthDropdown = document.getElementById('editTanggalMonth');
+      const yearDropdown = document.getElementById('editTanggalYear');
+      
+      for (let i = 1; i <= 31; i++) {
+        const option = document.createElement('option');
+        option.value = String(i).padStart(2, '0');
+        option.textContent = String(i).padStart(2, '0');
+        dayDropdown.appendChild(option);
+      }
+      
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      months.forEach((month, idx) => {
+        const option = document.createElement('option');
+        option.value = String(idx + 1).padStart(2, '0');
+        option.textContent = month;
+        monthDropdown.appendChild(option);
+      });
+      
+      for (let i = 2024; i <= 2035; i++) {
+        const option = document.createElement('option');
+        option.value = i.toString();
+        option.textContent = i.toString();
+        yearDropdown.appendChild(option);
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'bg-emerald-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+      toast.className = `toast-enter ${bgColor} text-white px-5 py-4 rounded-xl shadow-lg flex items-center gap-3 min-w-[300px]`;
+      toast.innerHTML = `<p class="font-medium text-sm">${message}</p>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      
+      try {
+        const parts = dateStr.split('-');
+        if (parts.length === 3 && parts[0].length === 2) {
+          const day = parseInt(parts[0], 10);
+          const month = parseInt(parts[1], 10) - 1;
+          const year = parseInt(parts[2], 10);
+          const date = new Date(year, month, day);
+          
+          if (isNaN(date.getTime())) return '-';
+          return date.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+      } catch (e) {
+        console.error('Error parsing date:', e);
+        return '-';
+      }
+      
+      return dateStr;
+    }
+
+    function formatID(id) {
+      return `DN ${String(id).padStart(2, '0')}`;
+    }
+
+    function renderCharts() {
+      const students = Object.values(studentMap);
+      
+      if (students.length === 0) {
+        document.getElementById('chartProgressLoading').classList.add('hidden');
+        document.getElementById('chartProgressEmpty').classList.remove('hidden');
+        document.getElementById('chartBarLoading').classList.add('hidden');
+        document.getElementById('chartBarEmpty').classList.remove('hidden');
+        return;
+      }
+
+      // Prepare data for line chart (all records sorted by date)
+      let allRecords = [];
+      students.forEach(student => {
+        student.records.forEach(record => {
+          allRecords.push({
+            tanggal: record.tanggal,
+            jumlah: parseInt(record.jumlah, 10) || 0,
+            nama: student.nama
+          });
+        });
+      });
+
+      // Sort by date
+      allRecords.sort((a, b) => {
+        const dateA = new Date(a.tanggal.split('-').reverse().join('-'));
+        const dateB = new Date(b.tanggal.split('-').reverse().join('-'));
+        return dateA - dateB;
+      });
+
+      // Create line chart data (cumulative progress)
+      let cumulativeTotal = 0;
+      const lineLabels = [];
+      const lineData = [];
+      
+      allRecords.forEach(record => {
+        cumulativeTotal += record.jumlah;
+        const dateObj = new Date(record.tanggal.split('-').reverse().join('-'));
+        lineLabels.push(dateObj.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }));
+        lineData.push(cumulativeTotal);
+      });
+
+      // Render line chart
+      const progressCtx = document.getElementById('progressChart').getContext('2d');
+      
+      if (progressChart) {
+        progressChart.destroy();
+      }
+
+      progressChart = new Chart(progressCtx, {
+        type: 'line',
+        data: {
+          labels: lineLabels,
+          datasets: [{
+            label: 'Total Nadzom Terkumpul',
+            data: lineData,
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointBackgroundColor: '#059669',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              labels: {
+                font: { size: 12, weight: 'bold' },
+                padding: 15,
+                usePointStyle: true
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { font: { size: 12 } },
+              grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            x: {
+              ticks: { font: { size: 12 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      document.getElementById('chartProgressLoading').classList.add('hidden');
+      document.getElementById('chartProgressContainer').classList.remove('hidden');
+
+      // Prepare data for bar chart (total per santri) - NAMA LENGKAP
+      const barLabels = students.map(s => s.nama);
+      const barData = students.map(s => calculateTotalNadzom(s.records));
+
+      const barCtx = document.getElementById('barChart').getContext('2d');
+      
+      if (barChart) {
+        barChart.destroy();
+      }
+
+      barChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: barLabels,
+          datasets: [{
+            label: 'Total Nadzom',
+            data: barData,
+            backgroundColor: [
+              'rgba(5, 150, 105, 0.8)',
+              'rgba(16, 185, 129, 0.8)',
+              'rgba(52, 211, 153, 0.8)',
+              'rgba(110, 231, 183, 0.8)',
+              'rgba(167, 243, 208, 0.8)',
+              'rgba(5, 150, 105, 0.6)',
+              'rgba(16, 185, 129, 0.6)'
+            ],
+            borderColor: 'rgba(5, 150, 105, 1)',
+            borderWidth: 2,
+            borderRadius: 8,
+            hoverBackgroundColor: 'rgba(4, 120, 87, 0.9)'
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              labels: {
+                font: { size: 12, weight: 'bold' },
+                padding: 15
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { font: { size: 12 } },
+              grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            y: {
+              ticks: { font: { size: 12, weight: 'bold' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      document.getElementById('chartBarLoading').classList.add('hidden');
+      document.getElementById('chartBarContainer').classList.remove('hidden');
+
+      // Update statistics
+      const totalSantri = students.length;
+      const totalNadzom = students.reduce((sum, s) => sum + calculateTotalNadzom(s.records), 0);
+      const averageNadzom = totalSantri > 0 ? Math.round(totalNadzom / totalSantri * 100) / 100 : 0;
+      const totalSetoran = allRecords.length;
+
+      document.getElementById('statTotalSantri').textContent = totalSantri;
+      document.getElementById('statTotalNadzom').textContent = totalNadzom;
+      document.getElementById('statAverageNadzom').textContent = averageNadzom;
+      document.getElementById('statTotalSetoran').textContent = totalSetoran;
+    }
+
+    const roleButtons = document.querySelectorAll('.role-btn');
+    const passwordSection = document.getElementById('passwordSection');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginPassword = document.getElementById('loginPassword');
+
+    roleButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        roleButtons.forEach(b => {
+          b.classList.remove('role-btn-active');
+        });
+        this.classList.add('role-btn-active');
+        const role = this.dataset.role;
+        if (role === 'admin') {
+          passwordSection.classList.remove('hidden');
+          loginBtn.disabled = false;
+          document.getElementById('loginBtnText').textContent = 'Login as Admin';
+          loginPassword.focus();
+        } else {
+          passwordSection.classList.add('hidden');
+          loginBtn.disabled = false;
+          document.getElementById('loginBtnText').textContent = 'Login as Santri';
+          loginPassword.value = '';
+        }
+      });
+    });
+
+    loginBtn.addEventListener('click', async () => {
+      const selectedRole = document.querySelector('.role-btn.role-btn-active');
+      if (!selectedRole) {
+        showToast('Pilih role terlebih dahulu', 'error');
+        return;
+      }
+      const role = selectedRole.dataset.role;
+      if (role === 'admin' && loginPassword.value !== ADMIN_PASSWORD) {
+        showToast('Password admin salah!', 'error');
+        return;
+      }
+      currentRole = role;
+      sessionStorage.setItem('userRole', role);
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('mainContent').classList.remove('hidden');
+      document.getElementById('roleDisplay').textContent = role === 'admin' ? 'Admin' : 'Santri';
+      loadGridData();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentRole = null;
+      sessionStorage.removeItem('userRole');
+      allData = [];
+      studentMap = {};
+      document.getElementById('mainContent').classList.add('hidden');
+      document.getElementById('loginPage').classList.remove('hidden');
+      roleButtons.forEach(b => {
+        b.classList.remove('role-btn-active');
+      });
+      loginPassword.value = '';
+      passwordSection.classList.add('hidden');
+      loginBtn.disabled = true;
+      document.getElementById('loginBtnText').textContent = 'Pilih Role Terlebih Dahulu';
+    });
+
+    async function loadGridData() {
+      try {
+        document.getElementById('loadingState').classList.remove('hidden');
+        document.getElementById('statisticsSection').classList.add('hidden');
+        document.getElementById('mainTitleSection').classList.add('hidden');
+        document.getElementById('gridContainer').classList.add('hidden');
+        document.getElementById('emptyState').classList.add('hidden');
+        
+        const response = await fetch(scriptURL);
+        const data = await response.json();
+        studentMap = {};
+        allData = data.filter((row, index) => index > 0 && row.length > 0);
+        allData.forEach(row => {
+          const id = row[0];
+          if (!studentMap[id]) {
+            studentMap[id] = {
+              id: id,
+              nama: row[1],
+              kelas: row[2],
+              records: []
+            };
+          }
+          studentMap[id].records.push({
+            jumlah: row[3],
+            tanggal: row[4],
+            keterangan: row[5] || '-'
+          });
+        });
+        
+        const students = Object.values(studentMap);
+        if (students.length === 0) {
+          document.getElementById('loadingState').classList.add('hidden');
+          document.getElementById('emptyState').classList.remove('hidden');
+          return;
+        }
+        
+        renderCharts();
+        renderGrid(students);
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('statisticsSection').classList.remove('hidden');
+        document.getElementById('mainTitleSection').classList.remove('hidden');
+        document.getElementById('gridContainer').classList.remove('hidden');
+      } catch (error) {
+        console.error('Error loading data:', error);
+        showToast('Gagal memuat data', 'error');
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('emptyState').classList.remove('hidden');
+      }
+    }
+
+    function renderGrid(students) {
+      const container = document.getElementById('gridContainer');
+      container.innerHTML = '';
+      students.forEach((student, index) => {
+        const card = document.createElement('div');
+        card.className = 'student-card animate-card-in';
+        card.style.animationDelay = `${index * 50}ms`;
+        const lastRecord = student.records[student.records.length - 1];
+        const totalNadzom = calculateTotalNadzom(student.records);
+        card.innerHTML = `
+          <div class="student-card-header">
+            <div class="student-id">${formatID(student.id)}</div>
+            <div class="student-name">${student.nama}</div>
+            <div class="student-class">${student.kelas}</div>
+          </div>
+          <div class="student-card-body">
+            <div class="student-info-row">
+              <span class="student-info-label">Total Nadzom Dihafal</span>
+              <span class="student-info-value">${totalNadzom}</span>
+            </div>
+            <div class="student-info-row">
+              <span class="student-info-label">Total Setoran</span>
+              <span class="student-info-value">${student.records.length}</span>
+            </div>
+            <div class="student-info-row">
+              <span class="student-info-label">Terakhir Setor</span>
+              <span class="student-info-value">${lastRecord ? lastRecord.jumlah : '-'}</span>
+            </div>
+            <div class="student-info-row">
+              <span class="student-info-label">Tanggal Terakhir</span>
+              <span class="student-info-value">${lastRecord ? formatDate(lastRecord.tanggal) : '-'}</span>
+            </div>
+            <button class="detail-btn">
+              <svg style="display: inline; width: 14px; height: 14px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Lihat Detail
+            </button>
+          </div>
+        `;
+        card.addEventListener('click', () => showDetailModal(student));
+        container.appendChild(card);
+      });
+    }
+
+    function showDetailModal(student) {
+      document.getElementById('detailId').textContent = formatID(student.id);
+      document.getElementById('detailName').textContent = student.nama;
+      document.getElementById('detailClass').textContent = student.kelas;
+      const contentDiv = document.getElementById('detailContent');
+      contentDiv.innerHTML = '';
+      if (student.records.length === 0) {
+        contentDiv.innerHTML = `
+          <div class="text-center py-8">
+            <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-gray-500 font-medium">Belum ada data hafalan</p>
+          </div>
+        `;
+      } else {
+        const recordsHTML = student.records.map((record, index) => `
+          <div class="border-b border-gray-100 pb-4 last:border-b-0 last:pb-0">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-semibold text-gray-800">Setoran #${index + 1}</span>
+              <span class="text-emerald-600 font-bold text-lg">Nadzom ${record.jumlah}</span>
+            </div>
+            <div class="text-sm text-gray-600 mb-1">
+              <span class="font-medium">Tanggal:</span> ${formatDate(record.tanggal)}
+            </div>
+            <div class="text-sm text-gray-600">
+              <span class="font-medium">Catatan:</span> ${record.keterangan}
+            </div>
+          </div>
+        `).join('');
+        const totalNadzom = calculateTotalNadzom(student.records);
+        contentDiv.innerHTML = `
+          <div class="space-y-3">
+            <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200">
+              <div class="text-center">
+                <p class="text-gray-600 text-sm mb-1">Total Nadzom Dihafal</p>
+                <p class="text-3xl font-bold text-emerald-600">${totalNadzom}</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              ${recordsHTML}
+            </div>
+          </div>
+        `;
+      }
+      const detailActions = document.getElementById('detailActions');
+      if (currentRole === 'admin') {
+        detailActions.classList.remove('hidden');
+        document.getElementById('editDetailBtn').onclick = () => {
+          currentEditingStudent = student;
+          openEditModal(student);
+        };
+        document.getElementById('deleteDetailBtn').onclick = () => {
+          showDeleteConfirmation(student);
+        };
+      } else {
+        detailActions.classList.add('hidden');
+      }
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeDetailBtn').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+    });
+
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') {
+        document.getElementById('detailModal').classList.add('hidden');
+      }
+    });
+
+    function openEditModal(student) {
+      const lastRecord = student.records[student.records.length - 1];
+      document.getElementById('editIdField').value = student.id;
+      document.getElementById('editIdDisplay').value = formatID(student.id);
+      document.getElementById('editNameField').value = student.nama;
+      document.getElementById('editClassField').value = student.kelas;
+      
+      if (lastRecord) {
+        document.getElementById('editNadzomDropdown').value = lastRecord.jumlah;
+        
+        const dateStr = lastRecord.tanggal;
+        const dateParts = dateStr.split('-');
+        if (dateParts.length === 3) {
+          document.getElementById('editTanggalDay').value = dateParts[0];
+          document.getElementById('editTanggalMonth').value = dateParts[1];
+          document.getElementById('editTanggalYear').value = dateParts[2];
+        }
+        
+        document.getElementById('editKeteranganDropdown').value = lastRecord.keterangan === '-' ? '' : lastRecord.keterangan;
+      }
+      
+      document.getElementById('editModalSubtitle').textContent = `${student.nama} - ${student.kelas}`;
+      document.getElementById('detailModal').classList.add('hidden');
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeEditModalBtn').addEventListener('click', () => {
+      document.getElementById('editModal').classList.add('hidden');
+      document.getElementById('detailModal').classList.remove('hidden');
+    });
+
+    document.getElementById('editModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editModal') {
+        document.getElementById('editModal').classList.add('hidden');
+        document.getElementById('detailModal').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      document.getElementById('editModal').classList.add('hidden');
+      document.getElementById('detailModal').classList.remove('hidden');
+    });
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (isUpdating) {
+        showToast('Tunggu proses sebelumnya selesai', 'error');
+        return;
+      }
+
+      const id = document.getElementById('editIdField').value;
+      const nama = document.getElementById('editNameField').value.trim();
+      const kelas = document.getElementById('editClassField').value.trim();
+      const nadzom = document.getElementById('editNadzomDropdown').value;
+      const day = document.getElementById('editTanggalDay').value;
+      const month = document.getElementById('editTanggalMonth').value;
+      const year = document.getElementById('editTanggalYear').value;
+      const keterangan = document.getElementById('editKeteranganDropdown').value;
+
+      if (!nama || !kelas || !nadzom || !day || !month || !year || !keterangan) {
+        showToast('Semua field wajib diisi!', 'error');
+        return;
+      }
+
+      const tanggal = `${day}-${month}-${year}`;
+
+      const submitBtn = document.getElementById('submitEditBtn');
+      const submitSpinner = document.getElementById('editSpinner');
+      const submitBtnText = document.getElementById('submitEditBtnText');
+      
+      isUpdating = true;
+      submitBtn.disabled = true;
+      submitSpinner.classList.remove('hidden');
+      submitBtnText.textContent = 'Menyimpan...';
+
+      try {
+        const payload = {
+          action: "update",
+          id: id,
+          nama: nama,
+          kelas: kelas,
+          jumlah: nadzom,
+          tanggal: tanggal,
+          keterangan: keterangan
+        };
+
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          mode: 'no-cors',
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        showToast('Data berhasil diperbarui! ✓', 'success');
+        document.getElementById('editModal').classList.add('hidden');
+        document.getElementById('detailModal').classList.add('hidden');
+        
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        loadGridData();
+        
+      } catch (error) {
+        console.error('Error:', error);
+        showToast('Error: ' + error.message, 'error');
+      } finally {
+        isUpdating = false;
+        submitBtn.disabled = false;
+        submitSpinner.classList.add('hidden');
+        submitBtnText.textContent = 'Simpan Perubahan';
+      }
+    });
+
+    function showDeleteConfirmation(student) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50';
+      backdrop.innerHTML = `
+        <div class="modal-content bg-white rounded-2xl card-shadow max-w-sm w-full">
+          <div class="bg-gradient-to-r from-red-600 to-red-700 px-6 py-6">
+            <h3 class="text-xl font-bold text-white">Hapus Data?</h3>
+          </div>
+          <div class="p-6">
+            <p class="text-gray-700 mb-6">
+              Apakah Anda yakin ingin menghapus semua data hafalan <strong>${student.nama}</strong>?
+            </p>
+            <div class="flex gap-3">
+              <button class="flex-1 py-3 px-4 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold transition-all cancel-delete-btn">
+                Batal
+              </button>
+              <button class="flex-1 py-3 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition-all confirm-delete-btn">
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+      backdrop.querySelector('.cancel-delete-btn').addEventListener('click', () => backdrop.remove());
+      backdrop.querySelector('.confirm-delete-btn').addEventListener('click', async () => {
+        await performDelete(student);
+        backdrop.remove();
+      });
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.remove();
+      });
+    }
+
+    async function performDelete(student) {
+      try {
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          mode: 'no-cors',
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", id: student.id })
+        });
+        showToast('Data berhasil dihapus!', 'success');
+        document.getElementById('detailModal').classList.add('hidden');
+        await new Promise(resolve => setTimeout(resolve, 500));
+        loadGridData();
+      } catch (error) {
+        console.error('Error deleting:', error);
+        showToast('Error: ' + error.message, 'error');
+      }
+    }
+
+    document.getElementById('copyrightYear').textContent = new Date().getFullYear();
+
+    const savedRole = sessionStorage.getItem('userRole');
+    if (savedRole) {
+      currentRole = savedRole;
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('mainContent').classList.remove('hidden');
+      document.getElementById('roleDisplay').textContent = savedRole === 'admin' ? 'Admin' : 'Santri';
+      loadGridData();
+    }
+
+    initNadzomDropdown();
+    initDateDropdowns();
+
+    const defaultConfig = {
+      main_title: "Sistem Hafalan Santri",
+      subtitle: "MDT Daarun Najah 26"
+    };
+
+    async function onConfigChange(config) {
+      if (document.getElementById('mainTitle')) {
+        document.getElementById('mainTitle').textContent = config.main_title || defaultConfig.main_title;
+      }
+      if (document.getElementById('mainSubtitle')) {
+        document.getElementById('mainSubtitle').textContent = config.subtitle || defaultConfig.subtitle;
+      }
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["main_title", config.main_title || defaultConfig.main_title],
+        ["subtitle", config.subtitle || defaultConfig.subtitle]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cecd72402dd5c8a',t:'MTc3MTI0Mjc2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
